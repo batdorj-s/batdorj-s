@@ -6,7 +6,7 @@
     beat  7  dark: a command      beat 20  title card again (seamless loop)
 
     python3 -m pip install Pillow numpy
-    python3 scripts/generate_ascii.py           # writes assets/void-orbit.gif
+    python3 scripts/generate_ascii.py           # writes assets/void-orbit.webp
     python3 scripts/generate_ascii.py --still   # prints the ring as text
 """
 import math
@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-OUTPUT = Path(__file__).resolve().parent.parent / "assets" / "void-orbit.gif"
+OUTPUT = Path(__file__).resolve().parent.parent / "assets" / "void-orbit.webp"
 
 CELL_W, CELL_H = 8, 16
 COLS, ROWS = 120, 40
@@ -680,8 +680,9 @@ def main():
         image.putpalette(palette)
         frames.append(image)
     OUTPUT.parent.mkdir(exist_ok=True)
+    frames = [frame.convert("RGB") for frame in frames]
     frames[0].save(OUTPUT, save_all=True, append_images=frames[1:],
-                   duration=FRAME_MS, loop=0, optimize=False)
+                   duration=FRAME_MS, loop=0, lossless=True, quality=50, method=3)
     print(f"[ OK ] {OUTPUT.name}: {FRAMES} frames, {OUTPUT.stat().st_size / 1e6:.1f} MB")
 
 
